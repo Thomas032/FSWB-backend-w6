@@ -1,0 +1,178 @@
+### Variables
+@baseUrl = http://localhost:3000/api
+@token = 
+@adminToken = 
+
+### Health Check
+GET http://localhost:3000
+
+### ============================================
+### AUTH - Register & Login
+### ============================================
+
+### Register Regular User
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "sneakerhead",
+  "email": "sneaker@example.com",
+  "password": "password123",
+  "role": "user"
+}
+
+### Register Admin User
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "email": "admin@hypedrop.com",
+  "password": "admin123",
+  "role": "admin"
+}
+
+### Login Regular User
+# @name loginUser
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "sneaker@example.com",
+  "password": "password123"
+}
+
+### Login Admin
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@hypedrop.com",
+  "password": "admin123"
+}
+
+### ============================================
+### SNEAKERS - Public Routes (Auth Required)
+### ============================================
+
+### Get All Sneakers
+GET {{baseUrl}}/sneakers
+Authorization: Bearer {{token}}
+
+### Filter by Brand
+GET {{baseUrl}}/sneakers?brand=Nike
+Authorization: Bearer {{token}}
+
+### Filter by Min Price
+GET {{baseUrl}}/sneakers?minPrice=300
+Authorization: Bearer {{token}}
+
+### Search by Model Name
+GET {{baseUrl}}/sneakers?search=Jordan
+Authorization: Bearer {{token}}
+
+### Combined Filters
+GET {{baseUrl}}/sneakers?brand=Nike&minPrice=200&search=Air
+Authorization: Bearer {{token}}
+
+### Get Single Sneaker (replace :id with actual ID)
+GET {{baseUrl}}/sneakers/674c8e9f1234567890abcdef
+Authorization: Bearer {{token}}
+
+### ============================================
+### SNEAKERS - Admin Routes
+### ============================================
+
+### Create Sneaker #1
+POST {{baseUrl}}/sneakers
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "modelName": "Air Jordan 1 High OG",
+  "brand": "Nike",
+  "size": 10,
+  "retailPrice": 170,
+  "resalePrice": 450,
+  "condition": "Deadstock",
+  "releaseDate": "2023-03-15",
+  "isInStock": true
+}
+
+### Create Sneaker #2
+POST {{baseUrl}}/sneakers
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "modelName": "Yeezy Boost 350 V2",
+  "brand": "Adidas",
+  "size": 9.5,
+  "retailPrice": 220,
+  "resalePrice": 350,
+  "condition": "Deadstock"
+}
+
+### Create Sneaker #3
+POST {{baseUrl}}/sneakers
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "modelName": "New Balance 550",
+  "brand": "New Balance",
+  "size": 11,
+  "retailPrice": 110,
+  "resalePrice": 180,
+  "condition": "Near Deadstock",
+  "isInStock": true
+}
+
+### Update Sneaker Price (replace :id)
+PUT {{baseUrl}}/sneakers/674c8e9f1234567890abcdef
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "resalePrice": 500,
+  "isInStock": false
+}
+
+### Delete Sneaker (replace :id)
+DELETE {{baseUrl}}/sneakers/674c8e9f1234567890abcdef
+Authorization: Bearer {{adminToken}}
+
+### ============================================
+### TEST - Invalid Requests
+### ============================================
+
+### Try to access sneakers without token (should fail)
+GET {{baseUrl}}/sneakers
+
+### Try to create sneaker as regular user (should fail)
+POST {{baseUrl}}/sneakers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "modelName": "Test Sneaker",
+  "brand": "Nike",
+  "size": 10,
+  "retailPrice": 100,
+  "resalePrice": 200,
+  "condition": "Deadstock"
+}
+
+### Invalid sneaker data (should fail validation)
+POST {{baseUrl}}/sneakers
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "modelName": "AB",
+  "brand": "InvalidBrand",
+  "size": 25,
+  "retailPrice": -10,
+  "resalePrice": 200
+}
